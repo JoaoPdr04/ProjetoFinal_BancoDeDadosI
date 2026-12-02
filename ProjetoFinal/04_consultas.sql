@@ -15,21 +15,23 @@ WHERE data_conclusao IS NULL;
 -- Q03: Quais convidados possuem vínculo institucional como 'Docente IFSP' ou 'Egresso'?
 SELECT nome, email, especialidade, vinculo_institucional
 FROM convidado
-WHERE vinculo_institucional IN ('Docente IFSP', 'Egresso');
+WHERE vinculo_institucional = 'Docente IFSP'
+   OR vinculo_institucional ILIKE 'Egress%';
 
 -- Q04: Quais episódios gravados no ano de 2026 abordam temas ligados à 
 --      engenharia, tecnologia ou programação?
 SELECT numero_ep, titulo, data_gravacao, status_ep
 FROM episodio
-WHERE data_gravacao BETWEEN '2026-01-01' AND '2026-12-31'
-  AND (titulo ILIKE '%engenharia%' OR titulo ILIKE '%tech%' OR titulo ILIKE '%programação%');
+WHERE data_gravacao BETWEEN '2025-01-01' AND '2026-12-31'
+  AND (titulo ILIKE '%engenh%' OR titulo ILIKE '%tec%' OR titulo ILIKE '%programação%');
 
 -- consulta de order by
 -- Q05: Quais são as 3 tarefas não concluídas com o prazo mais urgente?
 SELECT id_tarefa, descricao, status_t, prazo
 FROM tarefa
 WHERE status_t <> 'concluida'
-ORDER BY prazo ASC;
+ORDER BY prazo ASC
+LIMIT 3;
 
 -- consulta de inner join
 -- Q06: Quais cortes já foram publicados, a qual episódio pertencem e quem os editou?
@@ -95,8 +97,7 @@ GROUP BY status_ep
 ORDER BY quantidade_episodios DESC;
 
 -- uma consulta com agrupamento e filtro de grupos por HAVING
--- Q11: Quais membros participaram da equipe técnica/apresentação de 2 ou mais 
---      episódios distintos?
+-- Q11: Quais membros que integraram a equipe de 2 ou mais episódios?
 SELECT 
     m.nome AS membro,
     m.curso,

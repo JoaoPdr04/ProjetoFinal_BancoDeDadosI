@@ -64,4 +64,5 @@ INSERT INTO participacao_convidado (id_episodio, id_convidado, tema_abordado, st
 (2, 2, 'Inteligência Artificial aplicada à indústria', 'gravado'),
 (3, 3, 'Processos seletivos e carreira em Cloud', 'gravado'),
 (4, 4, 'Metodologia científica na engenharia', 'confirmado'),
+(4, 5, 'Maratonas de programação e pesquisa', 'confirmado'),
 (6, 5, 'Estratégias para maratonas de programação', 'convidado');

@@ -1,4 +1,4 @@
---  Apaga todas as tabelas e dados do banco gestao_revocast.
+--  Apaga todas as tabelas e dados do banco gestao_revocast DESTRUTIVO
 
 DROP TABLE IF EXISTS participacao_convidado;
 DROP TABLE IF EXISTS equipe_episodio;
