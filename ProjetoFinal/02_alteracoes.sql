@@ -1,5 +1,10 @@
+-- alterações do membro e remoção do 'not null' da data_conclusao
+
 ALTER TABLE membro
-ADD COLUMN telefone INTEGER NOT NULL;
+ADD COLUMN telefone VARCHAR(20) NOT NULL;
 
 ALTER TABLE tarefa
-ADD CONSTRAINT ck_tarefa_status CHECK (status_t IN ('Pendente', 'Em Andamento', 'Concluída'));
+ALTER COLUMN data_conclusao DROP NOT NULL,
+ADD CONSTRAINT ck_tarefa_conclusao 
+CHECK ((status_t = 'concluida') = (data_conclusao IS NOT NULL));
+

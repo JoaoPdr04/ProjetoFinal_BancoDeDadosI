@@ -1,0 +1,197 @@
+================================================================================
+
+PROJETO FINAL - BANCO DE DADOS I
+
+Sistema de Gestão de Produção de Podcast: Gestão RevoCast
+
+================================================================================
+
+
+
+1. IDENTIFICAÇÃO
+
+- Instituição: Instituto Federal de Educação, Ciência e Tecnologia de São Paulo (IFSP) - Campus Birigui
+
+- Curso: Bacharelado em Engenharia de Computação
+
+- Disciplina: Banco de Dados I
+
+- Docente: Prof. Murilo Varges da Silva
+
+- Discente: João Pedro Ferreira de Oliveira
+
+
+
+--------------------------------------------------------------------------------
+
+2. AMBIENTE E FERRAMENTAS UTILIZADAS
+
+- SGBD: PostgreSQL (versão 16 ou superior)
+
+- Cliente SQL utilizado: Terminal interativo psql (SQL Shell)
+
+- Ferramenta de Modelagem Conceitual/Lógica: brModelo
+
+- Codificação recomendada no terminal Windows: UTF-8 (executar `chcp 65001` antes de abrir o psql)
+
+
+
+--------------------------------------------------------------------------------
+
+3. ESTRUTURA DOS ARQUIVOS ENTREGUES
+
+- relatorio.pdf              : Documentação completa do projeto (tema, requisitos,
+
+                               regras de negócio, DER, modelo físico, dicionário de
+
+                               dados, decisões de projeto e evidências de execução).
+
+- diagramas/                 : Arquivos exportados (PNG/PDF) e editáveis (.brM3) do
+
+                               DER Conceitual e do Esquema Lógico.
+
+- 01_estrutura.sql           : Criação do banco de dados `gestao_revocast`, das 8
+
+                               tabelas e das restrições iniciais (PK, FK, UNIQUE, CHECK).
+
+- 02_alteracoes.sql          : Evolução estrutural via ALTER TABLE (adição da coluna
+
+                               `telefone` em `membro`, liberação de nulo em
+
+                               `data_conclusao` e criação da constraint
+
+                               `ck_tarefa_conclusao` em `tarefa`).
+
+- 03_dados.sql               : Carga inicial com dados 100% fictícios para popular
+
+                               todas as tabelas.
+
+- 04_consultas.sql           : 12 consultas DQL (Q01 a Q12) comentadas e organizadas
+
+                               por requisitos técnicos.
+
+- 05_manipulacao.sql         : Operações DML (3 UPDATEs e 3 DELETEs) acompanhadas
+
+                               de consultas SELECT de conferência (antes e depois).
+
+- 06_testes_integridade.sql  : 5 testes intencionalmente inválidos para comprovar o
+
+                               bloqueio de violações de integridade (PK, FK, NOT NULL,
+
+                               CHECK e ON DELETE RESTRICT).
+
+- 99_limpeza.sql             : Script destrutivo opcional (DROP TABLE) para limpeza
+
+                               das tabelas em ambiente de testes.
+
+- LEIA-ME.txt                : Este guia de instrução e reprodutibilidade.
+
+
+
+--------------------------------------------------------------------------------
+
+4. CRIAÇÃO, CONEXÃO E ORDEM DE EXECUÇÃO
+
+Observação: O próprio arquivo `01_estrutura.sql` já realiza a conexão inicial ao
+
+banco `postgres`, recria o banco `gestao_revocast` do zero e conecta-se a ele
+
+automaticamente via metacomando `\c gestao_revocast`.
+
+
+
+Passo a passo via terminal `psql` (estando na pasta dos scripts):
+
+
+
+  Passo 1 - Criar a estrutura base do banco e das tabelas:
+
+  \i 01_estrutura.sql
+
+
+
+  Passo 2 - Aplicar as alterações estruturais (executar apenas uma vez):
+
+  \i 02_alteracoes.sql
+
+
+
+  Passo 3 - Inserir a carga inicial de dados fictícios:
+
+  \i 03_dados.sql
+
+
+
+  Passo 4 - Executar as 12 consultas DQL sobre o estado de referência:
+
+  \i 04_consultas.sql
+
+
+
+  Passo 5 - Executar as manipulações DML (UPDATE e DELETE com conferências):
+
+  \i 05_manipulacao.sql
+
+
+
+  Passo 6 - Executar os testes de integridade (executar UM COMANDO POR VEZ):
+
+  Abrir o arquivo `06_testes_integridade.sql` e rodar cada bloco isoladamente no
+
+  terminal para observar as mensagens de erro (ERROR) geradas pelo PostgreSQL.
+
+
+
+--------------------------------------------------------------------------------
+
+5. ESTADO DE REFERÊNCIA DAS CONSULTAS (DQL)
+
+- Todas as 12 consultas presentes em `04_consultas.sql` (Q01 a Q12) foram
+
+  projetadas e validadas sobre o ESTADO INICIAL DE REFERÊNCIA, ou seja,
+
+  imediatamente após a execução sequencial de `01_estrutura.sql`,
+
+  `02_alteracoes.sql` e `03_dados.sql` (ANTES da execução de `05_manipulacao.sql`).
+
+- Caso o script `05_manipulacao.sql` já tenha sido executado, alguns registros
+
+  (como o Episódio 6, o Corte 6 e os prazos das tarefas pendentes) terão sido
+
+  alterados ou removidos, modificando o retorno das consultas.
+
+
+
+--------------------------------------------------------------------------------
+
+6. COMO REINICIAR O PROJETO (RECONSTRUÇÃO DA BASE)
+
+Para restaurar o banco ao estado inicial de referência a qualquer momento,
+
+existem duas opções:
+
+
+
+  Opção A (Reconstrução completa do banco de dados):
+
+  Execute novamente, na ordem, os três scripts iniciais:
+
+    \i 01_estrutura.sql
+
+    \i 02_alteracoes.sql
+
+    \i 03_dados.sql
+
+
+
+  Opção B (Limpeza apenas das tabelas no banco atual):
+
+  Execute o script destrutivo opcional e recrie as estruturas:
+
+    \i 99_limpeza.sql
+
+  (Nota: como `01_estrutura.sql` executa DROP DATABASE, a Opção A já realiza
+
+  toda a limpeza e reconstrução de forma automatizada).
+
+================================================================================

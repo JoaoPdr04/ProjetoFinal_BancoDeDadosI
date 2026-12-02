@@ -19,7 +19,11 @@ CREATE TABLE episodio
 ALTER TABLE episodio
 ADD CONSTRAINT pk_episodio PRIMARY KEY (id_episodio),
 ADD CONSTRAINT uq_episodio UNIQUE (numero_ep),
-ADD CONSTRAINT ck_episodio_formato CHECK (formato IN ('In Loco', 'Online'));
+ADD CONSTRAINT ck_episodio_formato 
+CHECK (formato IN ('In Loco', 'Online')),
+ADD CONSTRAINT ck_episodio_status 
+CHECK (status_ep IN ('planejamento', 'gravado', 
+'em edicao', 'publicado'));
 
 CREATE TABLE etapa_producao
 (
@@ -59,27 +63,13 @@ ALTER TABLE convidado
 ADD CONSTRAINT pk_convidado PRIMARY KEY (id_convidado),
 ADD CONSTRAINT uq_email UNIQUE (email);
 
-
-CREATE TABLE equipamento
-(
-    id_equipamento INTEGER NOT NULL,
-    nome VARCHAR(150) NOT NULL,
-    categoria VARCHAR(100) NOT NULL,
-    patrimonio VARCHAR(50) NOT NULL,
-    local_armazenamento VARCHAR(100) NOT NULL,
-    status_eq VARCHAR(100) NOT NULL
-);
-
-ALTER TABLE equipamento
-ADD CONSTRAINT pk_equipamento PRIMARY KEY (id_equipamento);
-
 CREATE TABLE tarefa
 (
     id_tarefa INTEGER,
     descricao VARCHAR(100) NOT NULL,
     status_t VARCHAR(20) NOT NULL,
     prazo DATE NOT NULL,
-    data_conclusao DATE,
+    data_conclusao DATE NOT NULL,
     id_etapa INTEGER NOT NULL,
     id_episodio INTEGER NOT NULL,
     id_membro INTEGER NOT NULL
@@ -91,8 +81,9 @@ ADD CONSTRAINT fk_tarefa_etapa FOREIGN KEY (id_etapa) REFERENCES etapa_producao 
 -- impede excluir uma etapa de produção enquanto existirem tarefas classificadas nela
 ADD CONSTRAINT fk_tarefa_episodio FOREIGN KEY (id_episodio) REFERENCES episodio (id_episodio) ON DELETE CASCADE,
 -- se o episódio for excluído, todas as tarefas preparatórias vinculadas a ele são removidas automaticamente
-ADD CONSTRAINT fk_tarefa_membro FOREIGN KEY (id_membro) REFERENCES membro (id_membro) ON DELETE RESTRICT;
+ADD CONSTRAINT fk_tarefa_membro FOREIGN KEY (id_membro) REFERENCES membro (id_membro) ON DELETE RESTRICT,
 -- não permite excluir um membro que possui tarefas sob sua responsabilidade
+ADD CONSTRAINT ck_tarefa_status CHECK (status_t IN ('pendente', 'em andamento', 'concluida'));
 
 CREATE TABLE corte
 (
@@ -107,15 +98,16 @@ ALTER TABLE corte
 ADD CONSTRAINT pk_corte PRIMARY KEY (id_corte), 
 ADD CONSTRAINT fk_corte_episodio FOREIGN KEY (id_episodio) REFERENCES episodio (id_episodio) ON DELETE CASCADE,
 -- como o corte é derivado do episódio, a exclusão do episódio remove seus respectivos cortes
-ADD CONSTRAINT fk_corte_membro FOREIGN KEY (id_membro) REFERENCES membro (id_membro) ON DELETE RESTRICT;
+ADD CONSTRAINT fk_corte_membro FOREIGN KEY (id_membro) REFERENCES membro (id_membro) ON DELETE RESTRICT,
 -- preserva o histórico de autoria, impedindo a exclusão de um membro que editou cortes cadastrados
+ADD CONSTRAINT ck_corte_status CHECK (status_c IN ('pendente', 'em edicao', 'publicado'));
 
 CREATE TABLE equipe_episodio (
     id_episodio INT NOT NULL,
     id_membro INT NOT NULL,
     funcao VARCHAR(50) NOT NULL,
     
-    CONSTRAINT pk_equipe_episodio PRIMARY KEY (id_episodio, id_membro, funcao),
+    CONSTRAINT pk_equipe_episodio PRIMARY KEY (id_episodio, id_membro),
     CONSTRAINT fk_equipe_ep_episodio FOREIGN KEY (id_episodio) REFERENCES episodio (id_episodio) ON DELETE CASCADE,
     --não é possível ter uma equipe para um episódio deletado
     CONSTRAINT fk_equipe_ep_membro FOREIGN KEY (id_membro) REFERENCES membro (id_membro) ON DELETE RESTRICT
@@ -126,25 +118,12 @@ CREATE TABLE participacao_convidado (
     id_episodio INT NOT NULL,
     id_convidado INT NOT NULL,
     tema_abordado VARCHAR(150) NOT NULL,
-    confirmado BOOLEAN NOT NULL DEFAULT FALSE,
     status VARCHAR(30) NOT NULL,
     
     CONSTRAINT pk_participacao_convidado PRIMARY KEY (id_episodio, id_convidado),
     CONSTRAINT fk_part_conv_episodio FOREIGN KEY (id_episodio) REFERENCES episodio (id_episodio) ON DELETE CASCADE,
     --não é possível participar deb um episódio que foi deletado 
-    CONSTRAINT fk_part_conv_convidado FOREIGN KEY (id_convidado) REFERENCES convidado (id_convidado) ON DELETE RESTRICT
+    CONSTRAINT fk_part_conv_convidado FOREIGN KEY (id_convidado) REFERENCES convidado (id_convidado) ON DELETE RESTRICT,
     --não é possivel deletar um convidado que esta como participante
+    CONSTRAINT ck_part_conv_status CHECK (status IN ('convidado', 'confirmado', 'recusado', 'gravado'))
 );
-
-CREATE TABLE uso_equipamento (
-    id_episodio INT NOT NULL,
-    id_equipamento INT NOT NULL,
-    estado_devolucao VARCHAR(30) NOT NULL,
-    
-    CONSTRAINT pk_uso_equipamento PRIMARY KEY (id_episodio, id_equipamento),
-    CONSTRAINT fk_uso_equip_episodio FOREIGN KEY (id_episodio) REFERENCES episodio (id_episodio) ON DELETE CASCADE,
-    --porque se o episódio for deletado não foi possível ter o uso do equipamento
-    CONSTRAINT fk_uso_equip_equipamento FOREIGN KEY (id_equipamento) REFERENCES equipamento (id_equipamento) ON DELETE RESTRICT
-    --não deixa excluir um equipamento se ele estiver em uso
-);
-
